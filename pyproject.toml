@@ -8,22 +8,22 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.165.0",
-    "google-api-python-client>=2.202.0",
+    "fastapi>=0.165.1",
+    "google-api-python-client>=2.203.0",
     "google-auth-httplib2>=0.4.4",
     "google-auth-oauthlib>=1.5.0",
-    "instructor>=1.17.0",
-    "litellm>=1.110.2",
+    "instructor>=1.18.0",
+    "litellm>=1.112.1",
     "pydantic>=2.14.4",
     "pytest>=9.2.0",
     "pytest-mock>=3.17.0",
     "python-dotenv>=1.2.4",
-    "rich>=14.3.4",
+    "rich>=15.0.0",
     "ruff>=0.17.6",
-    "streamlit>=1.67.0",
+    "streamlit>=1.68.0",
     "textual>=8.2.8",
     "todoist-api-python>=4.0.1",
-    "uvicorn>=0.54.0",
+    "uvicorn>=0.55.0",
     "zeroconf>=0.154.0",
 ]
 
@@ -62,5 +62,5 @@ override-dependencies = ["filelock>=4.2.1"]
 
 [dependency-groups]
 dev = [
-    "playwright>=1.65.2",
+    "playwright>=1.65.3",
 ]
