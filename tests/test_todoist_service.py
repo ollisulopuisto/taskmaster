@@ -537,6 +537,44 @@ class TestTodoistService:
 
             inst.update_task.assert_called_once_with(task_id="b1", labels=["work", "big"])
 
+    @pytest.mark.parametrize(
+        ("bucket", "local_labels", "remote_labels", "local_due", "remote_due", "expected_labels"),
+        [
+            ("big", ["work", "big"], ["work"], None, None, ["work", "big"]),
+            ("medium", ["work", "medium"], ["new", "SMALL"], None, None, ["new", "medium"]),
+            ("small", ["old", "small"], ["new"], None, None, ["new", "small"]),
+            ("postponed", ["work"], ["work"], "2026-06-29", "2026-06-28", ["work"]),
+            ("postponed", ["work"], ["new", "BIG"], "2026-06-29", "2026-06-29", ["new"]),
+        ],
+    )
+    def test_sync_plan_tags_repairs_remote_changes_after_ingestion(
+        self, bucket, local_labels, remote_labels, local_due, remote_due, expected_labels
+    ) -> None:
+        from types import SimpleNamespace
+
+        from models.task import TriagePlan
+
+        tomorrow = date(2026, 6, 29)
+        task = InternalTask(
+            id="changed", content="Task", project_id="p1", labels=local_labels, due_date=local_due
+        )
+        buckets = {name: [] for name in ("big", "medium", "small", "postponed")}
+        buckets[bucket].append(task)
+        plan = TriagePlan(**buckets)
+        remote = SimpleNamespace(
+            id=task.id,
+            labels=remote_labels,
+            due=SimpleNamespace(date=remote_due) if remote_due else None,
+        )
+
+        with patch("services.todoist_service.TodoistAPI") as api:
+            api.return_value.get_tasks.return_value = iter([[remote]])
+            self._service().sync_plan_tags(plan, tomorrow)
+            expected = {"labels": expected_labels}
+            if bucket == "postponed":
+                expected["due_date"] = tomorrow
+            api.return_value.update_task.assert_called_once_with(task_id=task.id, **expected)
+
     def test_sync_plan_tags_skips_when_fresh_state_matches(self) -> None:
         """When the freshly fetched remote state already matches, no update is sent."""
         from types import SimpleNamespace
